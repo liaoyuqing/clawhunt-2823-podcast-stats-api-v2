@@ -127,6 +127,12 @@ class FakeSession:
             ]
         if "sum(podcast_listen_daily.plays)" in sql:
             return [Row((40, 25, 720, 20))]
+        if "percentile_cont" in sql:
+            # The SQL median path: (median, max, samples) over usable cycles.
+            return [Row((5.0, 5, 1))]
+        if "filter (where" in sql:
+            # (published_episodes, missing_stage_log) on the same subquery.
+            return [Row((2, 1))]
         if "min(podcast_workflow_logs.created_at)" in sql and "date(podcast_episodes.published_at)" in sql:
             return [Row((date(2026, 3, 2), 5)), Row((date(2026, 3, 4), None))]
         if "min(podcast_workflow_logs.created_at)" in sql:

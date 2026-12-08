@@ -65,7 +65,8 @@ uvicorn app.main:app --port 8000
 
 - `PODCAST_AUTH_MODE=production`（默认）：必须同时给出 `PODCAST_GATEWAY_SECRET` 与两个签名头。缺少 secret 时 `create_app()` 的 lifespan 直接抛 `RuntimeError`，进程不会以“无鉴权”状态启动。
 - `PODCAST_AUTH_MODE=dev`：仅本机联调时接受裸头，启动时打印一行 WARN。测试夹具通过 `tests/conftest.py` 的 `os.environ.setdefault("PODCAST_AUTH_MODE", "dev")` 显式降级，**不代表生产默认**。
-- 正式集成 S2-IAM 时，把 `get_principal()` 中的验签部分换成平台令牌校验即可，`Principal(org_id, user_id, role)` 与业务代码不变。网关 secret 由部署环境注入，仓库内没有任何密钥字面量，也不引入第三方鉴权库（私有化部署、无外网依赖）。
+- 这是本单与 S2-IAM 网关的**对接契约**（不替代 IAM，也不引入第三方鉴权库）：网关转发时注入两个签名头，服务侧用标准库 `hmac`/`hashlib` 复算。选择标准库的原因是私有化部署、无外网依赖，符合「不得引入向境外发送数据的第三方 SDK」。
+- 正式接入时把 `app/security.py` 中的验签换成 IAM 的 token 校验即可，`Principal(org_id, user_id, role)`、路由与接口契约不变。网关 secret 由部署环境注入，仓库内没有任何密钥字面量。
 
 ## 4. 接口
 
@@ -111,7 +112,7 @@ uvicorn app.main:app --port 8000
 
 ### 4.4 制作周期 `cycle_days`
 
-对每一期节目取流转日志中 `action='stage_change'`、`to_stage='editing'`、未软删的**最早**一条 `created_at`，`cycle_days = published_at::date - 该时间::date`。因此：
+对每一期节目取流转日志中 `action='stage_change'`、`to_stage='editing'`、未软删的**最早**一条 `created_at`，`cycle_days = published_at::date - 该时间::date`。中位数由 PostgreSQL 的 `percentile_cont(0.5) WITHIN GROUP` 计算，最大值与样本数由同一条 SQL 的 `max()`、`count()` 给出，缺日志期数由 `count(*) FILTER (WHERE cycle_days IS NULL)` 给出；`app/services/metrics.py` 的同名纯函数只作为离线复算器，`tests/test_cycle_sql.py` 断言两者一致。因此：
 
 - 后续再次回到 `editing` 不会重置起点；
 - 只有 `recording` 等其它迁移的节目视为缺少录制完成时间，不计入样本（`missing_stage_log` 计数）；
@@ -152,7 +153,7 @@ python -m pytest -q
 
 本项目**不提供 SQLite 回退**：买方技术约定就是 PostgreSQL 16，聚合语义（`date` 截断、`SUM`/`COUNT`、NULL 处理）需要真实引擎验证；离线路径只保证口径可独立复算，DB 层由上面的 PG16 用例覆盖。
 
-预期：`61 passed`，退出码 0。用例分布：
+预期：`62 passed`，退出码 0。用例分布：
 
 | 文件 | 覆盖 |
 | --- | --- |
@@ -160,6 +161,7 @@ python -m pytest -q
 | `tests/test_episodes.py` | 三种排序、同分稳定序、分页、跨组织、非法 sort/page、区间上限 |
 | `tests/test_episode_detail.py` | 按天序列、`source_distribution`、10 档留存、直接/辅助计数、默认窗口（发布日→今天）、只给 start、`start > end` 的 `invalid_window`、404/422、区间上限 |
 | `tests/test_schema.py` | 真实 `PostgreSQL 16` 版本、迁移建表齐全、Alembic 版本号、软删列存在 |
+| `tests/test_cycle_sql.py` | SQL `percentile_cont` 中位数/最大值/样本数与纯 Python `cycle_summary` 复算结果一致 |
 | `tests/test_logic_offline.py` | 纯函数口径：加权完播率、等长上一区间、`change_pct`、趋势补零、周期统计、排行同分序与分页 |
 | `tests/test_auth.py` | 生产默认 fail-closed、裸头/伪造签名/角色提升/过期时间戳/非整数时间戳全部 401、签名跨路径重放 401、naive 按 UTC 与 aware 换算、长度前缀阻断换行拼接、org 换行注入 401、dev 模式裸头放行 |
 | `tests/test_endpoints_offline.py` | 不连库的接口级用例：overview/episodes/detail 结构、三种排序、分页、补零、404/401/403/422 |

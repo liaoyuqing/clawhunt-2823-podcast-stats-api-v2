@@ -1,7 +1,4 @@
-# Full suite against PostgreSQL 16.16 (schema podcast_stats_2823).
-# PODCAST_DATABASE_URL is injected by the environment; the URL and password are never stored.
-# command: python -m pytest -q -p no:cacheprovider
+..............................................................           [100%]
+62 passed in 28.72s
 
-.............................................................            [100%]
-61 passed in 50.35s
-exit=0
+exit_code=0

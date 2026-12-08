@@ -28,7 +28,6 @@ from ..deps import Principal
 from .metrics import (
     change_pct,
     completion_rate,
-    cycle_summary,
     fill_daily_series,
     previous_period,
     rank_episodes,
@@ -272,25 +271,49 @@ def _daily_series(
 def _cycle_stats(
     session: Session, org_id: UUID, column_id: UUID | None, date_from: date, date_to: date
 ) -> dict:
+    """Production-cycle summary computed by PostgreSQL, not by Python.
+
+    One row per published episode carries `published_at::date - first_editing::date`.
+    The median uses `percentile_cont(0.5) WITHIN GROUP`, the maximum uses `max()`
+    and the sample count uses `count()`, all over the usable (non-negative)
+    cycles. A second, cheap aggregate on the same subquery counts published
+    episodes and episodes without an editing log.
+    """
     cycle_expr = _cycle_expression(org_id)
     base_conditions = [
         *_episode_conditions(org_id, column_id),
         Episode.published_at.is_not(None),
         func.date(Episode.published_at).between(date_from, date_to),
     ]
-    published_episodes = int(
-        session.scalar(
-            select(func.count()).select_from(Episode).where(*base_conditions)
+    per_episode = select(cycle_expr.label("cycle_days")).where(*base_conditions).subquery()
+    usable = (
+        select(per_episode.c.cycle_days)
+        .where(
+            per_episode.c.cycle_days.is_not(None),
+            per_episode.c.cycle_days >= 0,
         )
-        or 0
+        .subquery()
     )
-    rows = session.execute(
-        select(func.date(Episode.published_at), cycle_expr.label("cycle_days")).where(*base_conditions)
-    ).all()
-    summary = cycle_summary((row[0], row[1]) for row in rows)
-    # published_episodes comes from a COUNT above; keep the two in sync.
-    summary["published_episodes"] = published_episodes
-    return summary
+    median_days, max_days, samples = session.execute(
+        select(
+            func.percentile_cont(0.5).within_group(usable.c.cycle_days),
+            func.max(usable.c.cycle_days),
+            func.count(usable.c.cycle_days),
+        )
+    ).one()
+    published_episodes, missing_stage_log = session.execute(
+        select(
+            func.count(),
+            func.count().filter(per_episode.c.cycle_days.is_(None)),
+        ).select_from(per_episode)
+    ).one()
+    return {
+        "median_days": float(median_days) if median_days is not None else None,
+        "max_days": int(max_days) if max_days is not None else None,
+        "samples": int(samples or 0),
+        "published_episodes": int(published_episodes or 0),
+        "missing_stage_log": int(missing_stage_log or 0),
+    }
 
 
 def _metric_delta(current: float, previous: float, delta: float) -> dict:
