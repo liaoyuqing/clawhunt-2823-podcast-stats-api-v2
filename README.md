@@ -140,7 +140,7 @@ python scripts/offline_check.py
 
 该命令依次运行 `tests/test_logic_offline.py`（12 条纯口径用例）与 `tests/test_endpoints_offline.py`（7 条接口级用例：用 FastAPI 依赖覆盖把 DB 会话替换为固定行集，经真实路由验证状态码、响应结构、补零、排序、同分稳定序、分页、10 档留存与 404/401/403/422），在没有设置任何 `PODCAST_DATABASE_URL` 时也会全绿，并打印 `SUMMARY` 与 `EXIT`。
 
-分工：离线路径证明**路由形状、状态码、口径函数、排序与分页**；SQL 聚合语义（`percentile_cont`、`date_trunc`、软删与跨组织过滤）由 5.2 的 PG16 全量路径证明。离线用例不声称覆盖 SQL 本身。
+分工：离线路径证明**路由形状、状态码、口径函数、排序与分页**；SQL 聚合语义（`percentile_cont`、按日分组、软删与跨组织过滤）由 5.2 的 PG16 全量路径证明。离线用例不声称覆盖 SQL 本身。
 
 ### 5.2 全量路径（按技术约定使用 PostgreSQL 16）
 
