@@ -1,0 +1,819 @@
+== GET /overview (column=founder-talk, 2026-03-01..2026-03-31) ==
+{
+  "range": {
+    "from": "2026-03-01",
+    "to": "2026-03-31",
+    "days": 31,
+    "column": "founder-talk"
+  },
+  "totals": {
+    "plays": 330,
+    "unique_listeners": 270,
+    "listen_seconds": 88800,
+    "completion_rate": 47.58,
+    "new_subscriptions": 3,
+    "intro_requests": 4
+  },
+  "previous": {
+    "range": {
+      "from": "2026-01-29",
+      "to": "2026-02-28",
+      "days": 31,
+      "column": "founder-talk"
+    },
+    "totals": {
+      "plays": 60,
+      "unique_listeners": 45,
+      "listen_seconds": 18000,
+      "completion_rate": 50.0,
+      "new_subscriptions": 1,
+      "intro_requests": 1
+    }
+  },
+  "comparison": {
+    "plays": {
+      "current": 330.0,
+      "previous": 60.0,
+      "delta": 270.0,
+      "change_pct": 450.0
+    },
+    "unique_listeners": {
+      "current": 270.0,
+      "previous": 45.0,
+      "delta": 225.0,
+      "change_pct": 500.0
+    },
+    "listen_seconds": {
+      "current": 88800.0,
+      "previous": 18000.0,
+      "delta": 70800.0,
+      "change_pct": 393.33
+    },
+    "completion_rate": {
+      "current": 47.58,
+      "previous": 50.0,
+      "delta": -2.42,
+      "change_pct": -4.84
+    },
+    "new_subscriptions": {
+      "current": 3.0,
+      "previous": 1.0,
+      "delta": 2.0,
+      "change_pct": 200.0
+    },
+    "intro_requests": {
+      "current": 4.0,
+      "previous": 1.0,
+      "delta": 3.0,
+      "change_pct": 300.0
+    }
+  },
+  "trend": [
+    {
+      "date": "2026-03-01",
+      "plays": 150,
+      "unique_listeners": 125,
+      "listen_seconds": 42000,
+      "completion_rate": 46.67,
+      "new_subscriptions": 0,
+      "intro_requests": 1
+    },
+    {
+      "date": "2026-03-02",
+      "plays": 120,
+      "unique_listeners": 95,
+      "listen_seconds": 33000,
+      "completion_rate": 50.0,
+      "new_subscriptions": 1,
+      "intro_requests": 1
+    },
+    {
+      "date": "2026-03-03",
+      "plays": 60,
+      "unique_listeners": 50,
+      "listen_seconds": 13800,
+      "completion_rate": 45.0,
+      "new_subscriptions": 1,
+      "intro_requests": 2
+    },
+    {
+      "date": "2026-03-04",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-05",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 1,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-06",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-07",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-08",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-09",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-10",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-11",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-12",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-13",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-14",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-15",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-16",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-17",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-18",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-19",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-20",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-21",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-22",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-23",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-24",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-25",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-26",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-27",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-28",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-29",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-30",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-31",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    }
+  ],
+  "production_cycle": {
+    "median_days": 11.5,
+    "max_days": 13,
+    "samples": 4,
+    "published_episodes": 5,
+    "missing_stage_log": 1
+  }
+}
+== GET /episodes?sort=plays ==
+{
+  "range": {
+    "from": "2026-03-01",
+    "to": "2026-03-31",
+    "days": 31,
+    "column": "founder-talk"
+  },
+  "sort": "plays",
+  "page": 1,
+  "page_size": 20,
+  "total": 4,
+  "total_pages": 1,
+  "totals": {
+    "plays": 330,
+    "unique_listeners": 270,
+    "listen_seconds": 88800,
+    "completion_rate": 47.58,
+    "new_subscriptions": 3,
+    "intro_requests": 4
+  },
+  "items": [
+    {
+      "rank": 1,
+      "episode_id": "a0000000-0000-4000-8000-000000000001",
+      "title": "�� 1 �ڣ���ҵ��Դ�������",
+      "published_at": "2026-03-02T18:00:00+08:00",
+      "plays": 200,
+      "unique_listeners": 160,
+      "listen_seconds": 60000,
+      "completion_rate": 50.0,
+      "intro_requests": 2,
+      "cycle_days": 10
+    },
+    {
+      "rank": 2,
+      "episode_id": "a0000000-0000-4000-8000-000000000002",
+      "title": "�� 2 �ڣ���Ա�ռ�ĵڶ�����",
+      "published_at": "2026-03-05T18:00:00+08:00",
+      "plays": 80,
+      "unique_listeners": 65,
+      "listen_seconds": 18000,
+      "completion_rate": 43.75,
+      "intro_requests": 1,
+      "cycle_days": 13
+    },
+    {
+      "rank": 3,
+      "episode_id": "a0000000-0000-4000-8000-000000000003",
+      "title": "�� 3 �ڣ������Ŷӵ���֯����",
+      "published_at": "2026-03-08T18:00:00+08:00",
+      "plays": 40,
+      "unique_listeners": 35,
+      "listen_seconds": 9000,
+      "completion_rate": 50.0,
+      "intro_requests": 1,
+      "cycle_days": 10
+    },
+    {
+      "rank": 4,
+      "episode_id": "a0000000-0000-4000-8000-000000000006",
+      "title": "�� 6 �ڣ�û����ת��־��һ��",
+      "published_at": "2026-03-25T18:00:00+08:00",
+      "plays": 10,
+      "unique_listeners": 10,
+      "listen_seconds": 1800,
+      "completion_rate": 20.0,
+      "intro_requests": 0,
+      "cycle_days": null
+    }
+  ]
+}
+== GET /episodes/{id} ==
+{
+  "episode": {
+    "episode_id": "a0000000-0000-4000-8000-000000000001",
+    "title": "�� 1 �ڣ���ҵ��Դ�������",
+    "column": "founder-talk",
+    "published_at": "2026-03-02T18:00:00+08:00",
+    "production_stage": "published",
+    "cycle_days": 10
+  },
+  "range": {
+    "from": "2026-03-01",
+    "to": "2026-03-31",
+    "days": 31,
+    "column": "founder-talk"
+  },
+  "totals": {
+    "plays": 200,
+    "unique_listeners": 160,
+    "listen_seconds": 60000,
+    "completion_rate": 50.0,
+    "new_subscriptions": 2,
+    "intro_requests": 2
+  },
+  "trend": [
+    {
+      "date": "2026-03-01",
+      "plays": 120,
+      "unique_listeners": 100,
+      "listen_seconds": 36000,
+      "completion_rate": 50.0,
+      "new_subscriptions": 0,
+      "intro_requests": 1
+    },
+    {
+      "date": "2026-03-02",
+      "plays": 80,
+      "unique_listeners": 60,
+      "listen_seconds": 24000,
+      "completion_rate": 50.0,
+      "new_subscriptions": 1,
+      "intro_requests": 1
+    },
+    {
+      "date": "2026-03-03",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-04",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-05",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 1,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-06",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-07",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-08",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-09",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-10",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-11",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-12",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-13",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-14",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-15",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-16",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-17",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-18",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-19",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-20",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-21",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-22",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-23",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-24",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-25",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-26",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-27",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-28",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-29",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-30",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    },
+    {
+      "date": "2026-03-31",
+      "plays": 0,
+      "unique_listeners": 0,
+      "listen_seconds": 0,
+      "completion_rate": 0.0,
+      "new_subscriptions": 0,
+      "intro_requests": 0
+    }
+  ],
+  "sources": [
+    {
+      "source": "mini_program",
+      "plays": 130,
+      "share_pct": 65.0
+    },
+    {
+      "source": "official_account",
+      "plays": 40,
+      "share_pct": 20.0
+    },
+    {
+      "source": "website",
+      "plays": 30,
+      "share_pct": 15.0
+    }
+  ],
+  "retention": [
+    {
+      "bucket": 1,
+      "listeners": 200,
+      "rate_pct": 100.0
+    },
+    {
+      "bucket": 2,
+      "listeners": 180,
+      "rate_pct": 90.0
+    },
+    {
+      "bucket": 3,
+      "listeners": 160,
+      "rate_pct": 80.0
+    },
+    {
+      "bucket": 4,
+      "listeners": 150,
+      "rate_pct": 75.0
+    },
+    {
+      "bucket": 5,
+      "listeners": 140,
+      "rate_pct": 70.0
+    },
+    {
+      "bucket": 6,
+      "listeners": 120,
+      "rate_pct": 60.0
+    },
+    {
+      "bucket": 7,
+      "listeners": 100,
+      "rate_pct": 50.0
+    },
+    {
+      "bucket": 8,
+      "listeners": 80,
+      "rate_pct": 40.0
+    },
+    {
+      "bucket": 9,
+      "listeners": 60,
+      "rate_pct": 30.0
+    },
+    {
+      "bucket": 10,
+      "listeners": 40,
+      "rate_pct": 20.0
+    }
+  ],
+  "conversions": {
+    "direct_intro_requests": 1,
+    "assisted_intro_requests": 1,
+    "total_intro_requests": 2
+  }
+}
+== GET /overview, 367 day range ==
+422 {"detail": {"code": "range_too_long", "max_days": 366, "requested_days": 367}}
+== GET /overview, role=member ==
+403 {"detail": {"code": "role_not_allowed", "role": "member"}}
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+exit_code=0

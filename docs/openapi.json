@@ -1,0 +1,1001 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Podcast Content Dashboard Stats API",
+    "description": "Read-only statistics API behind the podcast content dashboard. Aggregates the daily listening roll-up, conversion attribution, subscriptions and the production workflow log. Authentication is delegated to S2-IAM; see app/deps.py for the stub.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/admin/podcast/stats/overview": {
+      "get": {
+        "tags": [
+          "podcast-stats"
+        ],
+        "summary": "Overview",
+        "description": "Totals, per-day trend, previous-period comparison and production cycle.",
+        "operationId": "overview_api_admin_podcast_stats_overview_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive start date (YYYY-MM-DD)",
+              "title": "From"
+            },
+            "description": "inclusive start date (YYYY-MM-DD)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive end date (YYYY-MM-DD)",
+              "title": "To"
+            },
+            "description": "inclusive end date (YYYY-MM-DD)"
+          },
+          {
+            "name": "column",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "column slug; omitted means every column of the org",
+              "title": "Column"
+            },
+            "description": "column slug; omitted means every column of the org"
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Org-Id"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "name": "X-User-Role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or unreadable caller identity"
+          },
+          "403": {
+            "description": "Caller role is below podcast_viewer"
+          },
+          "404": {
+            "description": "Episode not found in the caller data scope"
+          },
+          "422": {
+            "description": "Illegal range, sort, page or column parameter"
+          }
+        }
+      }
+    },
+    "/api/admin/podcast/stats/episodes": {
+      "get": {
+        "tags": [
+          "podcast-stats"
+        ],
+        "summary": "Episodes",
+        "description": "Episode ranking for the selected range.",
+        "operationId": "episodes_api_admin_podcast_stats_episodes_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive start date (YYYY-MM-DD)",
+              "title": "From"
+            },
+            "description": "inclusive start date (YYYY-MM-DD)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive end date (YYYY-MM-DD)",
+              "title": "To"
+            },
+            "description": "inclusive end date (YYYY-MM-DD)"
+          },
+          {
+            "name": "column",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "column slug",
+              "title": "Column"
+            },
+            "description": "column slug"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "plays | completion_rate | intro_requests",
+              "default": "plays",
+              "title": "Sort"
+            },
+            "description": "plays | completion_rate | intro_requests"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "1-based page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "1-based page number"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "rows per page",
+              "default": 20,
+              "title": "Page Size"
+            },
+            "description": "rows per page"
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Org-Id"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "name": "X-User-Role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeRankingResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or unreadable caller identity"
+          },
+          "403": {
+            "description": "Caller role is below podcast_viewer"
+          },
+          "404": {
+            "description": "Episode not found in the caller data scope"
+          },
+          "422": {
+            "description": "Illegal range, sort, page or column parameter"
+          }
+        }
+      }
+    },
+    "/api/admin/podcast/stats/episodes/{episode_id}": {
+      "get": {
+        "tags": [
+          "podcast-stats"
+        ],
+        "summary": "Episode Detail",
+        "description": "Per-day series, source split, 10 retention buckets and conversion counts.",
+        "operationId": "episode_detail_api_admin_podcast_stats_episodes__episode_id__get",
+        "parameters": [
+          {
+            "name": "episode_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Episode Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive start date (YYYY-MM-DD)",
+              "title": "From"
+            },
+            "description": "inclusive start date (YYYY-MM-DD)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "inclusive end date (YYYY-MM-DD)",
+              "title": "To"
+            },
+            "description": "inclusive end date (YYYY-MM-DD)"
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Org-Id"
+            }
+          },
+          {
+            "name": "X-User-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "name": "X-User-Role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or unreadable caller identity"
+          },
+          "403": {
+            "description": "Caller role is below podcast_viewer"
+          },
+          "404": {
+            "description": "Episode not found in the caller data scope"
+          },
+          "422": {
+            "description": "Illegal range, sort, page or column parameter"
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Conversions": {
+        "properties": {
+          "direct_intro_requests": {
+            "type": "integer",
+            "title": "Direct Intro Requests"
+          },
+          "assisted_intro_requests": {
+            "type": "integer",
+            "title": "Assisted Intro Requests"
+          },
+          "total_intro_requests": {
+            "type": "integer",
+            "title": "Total Intro Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direct_intro_requests",
+          "assisted_intro_requests",
+          "total_intro_requests"
+        ],
+        "title": "Conversions"
+      },
+      "EpisodeDetailResponse": {
+        "properties": {
+          "episode": {
+            "$ref": "#/components/schemas/EpisodeInfo"
+          },
+          "range": {
+            "$ref": "#/components/schemas/RangeInfo"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceShare"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "retention": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionPoint"
+            },
+            "type": "array",
+            "title": "Retention"
+          },
+          "conversions": {
+            "$ref": "#/components/schemas/Conversions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode",
+          "range",
+          "totals",
+          "trend",
+          "sources",
+          "retention",
+          "conversions"
+        ],
+        "title": "EpisodeDetailResponse"
+      },
+      "EpisodeInfo": {
+        "properties": {
+          "episode_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Episode Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "production_stage": {
+            "type": "string",
+            "title": "Production Stage"
+          },
+          "cycle_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_id",
+          "title",
+          "column",
+          "published_at",
+          "production_stage",
+          "cycle_days"
+        ],
+        "title": "EpisodeInfo"
+      },
+      "EpisodeRankRow": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "episode_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Episode Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "plays": {
+            "type": "integer",
+            "title": "Plays"
+          },
+          "unique_listeners": {
+            "type": "integer",
+            "title": "Unique Listeners"
+          },
+          "listen_seconds": {
+            "type": "integer",
+            "title": "Listen Seconds"
+          },
+          "completion_rate": {
+            "type": "number",
+            "title": "Completion Rate"
+          },
+          "intro_requests": {
+            "type": "integer",
+            "title": "Intro Requests"
+          },
+          "cycle_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "episode_id",
+          "title",
+          "published_at",
+          "plays",
+          "unique_listeners",
+          "listen_seconds",
+          "completion_rate",
+          "intro_requests",
+          "cycle_days"
+        ],
+        "title": "EpisodeRankRow"
+      },
+      "EpisodeRankingResponse": {
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/RangeInfo"
+          },
+          "sort": {
+            "type": "string",
+            "title": "Sort"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EpisodeRankRow"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "sort",
+          "page",
+          "page_size",
+          "total",
+          "total_pages",
+          "totals",
+          "items"
+        ],
+        "title": "EpisodeRankingResponse"
+      },
+      "MetricDelta": {
+        "properties": {
+          "current": {
+            "type": "number",
+            "title": "Current"
+          },
+          "previous": {
+            "type": "number",
+            "title": "Previous"
+          },
+          "delta": {
+            "type": "number",
+            "title": "Delta"
+          },
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pct",
+            "description": "Percent change against the previous period; null when previous is zero"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "previous",
+          "delta"
+        ],
+        "title": "MetricDelta"
+      },
+      "OverviewResponse": {
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/RangeInfo"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PreviousPeriod"
+          },
+          "comparison": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricDelta"
+            },
+            "type": "object",
+            "title": "Comparison"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "production_cycle": {
+            "$ref": "#/components/schemas/ProductionCycle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "totals",
+          "previous",
+          "comparison",
+          "trend",
+          "production_cycle"
+        ],
+        "title": "OverviewResponse"
+      },
+      "PreviousPeriod": {
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/RangeInfo"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "totals"
+        ],
+        "title": "PreviousPeriod"
+      },
+      "ProductionCycle": {
+        "properties": {
+          "median_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Days"
+          },
+          "max_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Days"
+          },
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          },
+          "published_episodes": {
+            "type": "integer",
+            "title": "Published Episodes"
+          },
+          "missing_stage_log": {
+            "type": "integer",
+            "title": "Missing Stage Log"
+          }
+        },
+        "type": "object",
+        "required": [
+          "median_days",
+          "max_days",
+          "samples",
+          "published_episodes",
+          "missing_stage_log"
+        ],
+        "title": "ProductionCycle"
+      },
+      "RangeInfo": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "title": "To"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "title": "RangeInfo"
+      },
+      "RetentionPoint": {
+        "properties": {
+          "bucket": {
+            "type": "integer",
+            "title": "Bucket"
+          },
+          "listeners": {
+            "type": "integer",
+            "title": "Listeners"
+          },
+          "rate_pct": {
+            "type": "number",
+            "title": "Rate Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket",
+          "listeners",
+          "rate_pct"
+        ],
+        "title": "RetentionPoint"
+      },
+      "SourceShare": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "plays": {
+            "type": "integer",
+            "title": "Plays"
+          },
+          "share_pct": {
+            "type": "number",
+            "title": "Share Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "plays",
+          "share_pct"
+        ],
+        "title": "SourceShare"
+      },
+      "Totals": {
+        "properties": {
+          "plays": {
+            "type": "integer",
+            "title": "Plays"
+          },
+          "unique_listeners": {
+            "type": "integer",
+            "title": "Unique Listeners"
+          },
+          "listen_seconds": {
+            "type": "integer",
+            "title": "Listen Seconds"
+          },
+          "completion_rate": {
+            "type": "number",
+            "title": "Completion Rate",
+            "description": "completed_plays / plays, percent, 2 decimals"
+          },
+          "new_subscriptions": {
+            "type": "integer",
+            "title": "New Subscriptions"
+          },
+          "intro_requests": {
+            "type": "integer",
+            "title": "Intro Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plays",
+          "unique_listeners",
+          "listen_seconds",
+          "completion_rate",
+          "new_subscriptions",
+          "intro_requests"
+        ],
+        "title": "Totals"
+      },
+      "TrendPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "plays": {
+            "type": "integer",
+            "title": "Plays"
+          },
+          "unique_listeners": {
+            "type": "integer",
+            "title": "Unique Listeners"
+          },
+          "listen_seconds": {
+            "type": "integer",
+            "title": "Listen Seconds"
+          },
+          "completion_rate": {
+            "type": "number",
+            "title": "Completion Rate"
+          },
+          "new_subscriptions": {
+            "type": "integer",
+            "title": "New Subscriptions"
+          },
+          "intro_requests": {
+            "type": "integer",
+            "title": "Intro Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "plays",
+          "unique_listeners",
+          "listen_seconds",
+          "completion_rate",
+          "new_subscriptions",
+          "intro_requests"
+        ],
+        "title": "TrendPoint"
+      }
+    }
+  }
+}

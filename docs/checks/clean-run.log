@@ -1,0 +1,17 @@
+# Clean room run: fresh copy outside the repository, new empty schema podcast_stats_2823_clean2.
+# commands: python -m alembic upgrade head; python -m pytest -q; python scripts/offline_check.py
+# PODCAST_DATABASE_URL was injected by the environment (not stored).
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_podcast_stats, podcast stats schema
+...
+46 passed, 1 warning in 27.05s
+$ python -m pytest tests/test_logic_offline.py -q -p no:cacheprovider
+working directory: <repository root>
+............                                                             [100%]
+12 passed, 1 warning in 0.02s
+SUMMARY: offline metric checks PASSED
+EXIT: 0
+
+exit code: 0
