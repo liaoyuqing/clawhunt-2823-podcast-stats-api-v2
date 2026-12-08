@@ -58,10 +58,10 @@ uvicorn app.main:app --port 8000
 | `X-Org-Id` | 组织 UUID，作为数据范围过滤条件 |
 | `X-User-Id` | 调用者 UUID |
 | `X-User-Role` | `podcast_viewer` / `podcast_editor` / `podcast_admin` / `org_admin` |
-| `X-Gateway-Timestamp` | Unix 秒；与服务器时间偏差超过 300 秒即拒绝 |
-| `X-Gateway-Signature` | `HMAC-SHA256(secret, f"{org}\n{user}\n{role}\n{timestamp}")` 的小写十六进制 |
+| `X-Gateway-Timestamp` | Unix 秒，或 ISO-8601 时刻；无时区标记的 ISO 按 UTC 解释，带时区的换算到 UTC；与服务器时间偏差超过 300 秒即拒绝 |
+| `X-Gateway-Signature` | `HMAC-SHA256(secret, f"{len(org)}:{org}\n{len(user)}:{user}\n{len(role)}:{role}\n{timestamp}")` 的小写十六进制；长度前缀避免字段内含换行时的拼接歧义 |
 
-角色等级 `podcast_viewer=10 < podcast_editor=20 < podcast_admin=30 < org_admin=40`，三个接口都要求 ≥ `podcast_viewer`。实现见 `app/security.py` 与 `app/deps.py` 的 `get_principal()`：缺少身份头返回 401 `missing_credentials`；签名缺失、伪造、角色被改写或时间戳不是整数返回 401 `invalid_signature`（缺签名单独为 `missing_signature`）；时间戳过期返回 401 `signature_expired`；未知角色或等级不足返回 403。
+角色等级 `podcast_viewer=10 < podcast_editor=20 < podcast_admin=30 < org_admin=40`，三个接口都要求 ≥ `podcast_viewer`。实现见 `app/security.py` 与 `app/deps.py` 的 `get_principal()`：缺少身份头返回 401 `missing_credentials`；签名缺失、伪造、角色被改写或时间戳无法解析返回 401 `invalid_signature`（缺签名单独为 `missing_signature`）；时间戳过期返回 401 `signature_expired`；未知角色或等级不足返回 403。
 
 - `PODCAST_AUTH_MODE=production`（默认）：必须同时给出 `PODCAST_GATEWAY_SECRET` 与两个签名头。缺少 secret 时 `create_app()` 的 lifespan 直接抛 `RuntimeError`，进程不会以“无鉴权”状态启动。
 - `PODCAST_AUTH_MODE=dev`：仅本机联调时接受裸头，启动时打印一行 WARN。测试夹具通过 `tests/conftest.py` 的 `os.environ.setdefault("PODCAST_AUTH_MODE", "dev")` 显式降级，**不代表生产默认**。
@@ -131,7 +131,9 @@ uvicorn app.main:app --port 8000
 python scripts/offline_check.py
 ```
 
-该命令实际执行 `python -m pytest tests/test_logic_offline.py -q`，在没有设置任何 `PODCAST_DATABASE_URL` 时也会全绿，并打印 `SUMMARY` 与 `EXIT`。它验证的是口径本身，不连接数据库。
+该命令依次运行 `tests/test_logic_offline.py`（12 条纯口径用例）与 `tests/test_endpoints_offline.py`（7 条接口级用例：用 FastAPI 依赖覆盖把 DB 会话替换为固定行集，经真实路由验证状态码、响应结构、补零、排序、同分稳定序、分页、10 档留存与 404/401/403/422），在没有设置任何 `PODCAST_DATABASE_URL` 时也会全绿，并打印 `SUMMARY` 与 `EXIT`。
+
+分工：离线路径证明**路由形状、状态码、口径函数、排序与分页**；SQL 聚合语义（`percentile_cont`、`date_trunc`、软删与跨组织过滤）由 5.2 的 PG16 全量路径证明。离线用例不声称覆盖 SQL 本身。
 
 ### 5.2 全量路径（按技术约定使用 PostgreSQL 16）
 
@@ -144,7 +146,7 @@ python -m pytest -q
 
 本项目**不提供 SQLite 回退**：买方技术约定就是 PostgreSQL 16，聚合语义（`date` 截断、`SUM`/`COUNT`、NULL 处理）需要真实引擎验证；离线路径只保证口径可独立复算，DB 层由上面的 PG16 用例覆盖。
 
-预期：`46 passed`，退出码 0。用例分布：
+预期：`57 passed`，退出码 0。用例分布：
 
 | 文件 | 覆盖 |
 | --- | --- |
@@ -153,7 +155,8 @@ python -m pytest -q
 | `tests/test_episode_detail.py` | 按天序列、来源占比、10 档留存、直接/辅助计数、404/422、区间上限 |
 | `tests/test_schema.py` | 真实 `PostgreSQL 16` 版本、迁移建表齐全、Alembic 版本号、软删列存在 |
 | `tests/test_logic_offline.py` | 纯函数口径：加权完播率、等长上一区间、`change_pct`、趋势补零、周期统计、排行同分序与分页 |
-| `tests/test_auth.py` | 生产默认 fail-closed、裸头/伪造签名/角色提升/过期时间戳/非整数时间戳全部 401、dev 模式裸头放行 |
+| `tests/test_auth.py` | 生产默认 fail-closed、裸头/伪造签名/角色提升/过期时间戳/非整数时间戳全部 401、naive 按 UTC 与 aware 换算、长度前缀阻断换行拼接、org 换行注入 401、dev 模式裸头放行 |
+| `tests/test_endpoints_offline.py` | 不连库的接口级用例：overview/episodes/detail 结构、三种排序、分页、补零、404/401/403/422 |
 
 夹具数据在 `tests/fixtures_data.py`，全部为虚构数据，数字刻意取小以便手算；手算过程见 `docs/checks/expected-values.md`。
 
@@ -163,7 +166,7 @@ python -m pytest -q
 python scripts/export_openapi.py    # 重新生成 docs/openapi.json
 python scripts/demo_requests.py     # 重新生成 docs/checks/api-samples.log 中的响应
 python scripts/offline_check.py     # 离线口径检查，落 docs/checks/offline.log
-python scripts/auth_matrix.py       # 网关信任矩阵 6 条，落 docs/checks/auth-matrix.log
+python scripts/auth_matrix.py       # 网关信任矩阵 7 条，落 docs/checks/auth-matrix.log
 ```
 
 `docs/checks/` 下的日志由上述命令与 `pytest` 的真实输出保存而来：
@@ -174,8 +177,8 @@ python scripts/auth_matrix.py       # 网关信任矩阵 6 条，落 docs/checks
 | `pg-version.log` | 迁移目标实例的 `SELECT version()` 实测输出 |
 | `api-samples.log` | 三个接口与 422/403 反向用例的真实响应 |
 | `expected-values.md` | 夹具手算表，与测试断言逐项对应 |
-| `offline.log` | 离线口径检查的真实输出与退出码 |
-| `auth-matrix.log` | 裸头、伪造签名、角色提升、过期时间戳、缺 secret、dev 放行 6 条的实际状态码 |
+| `offline.log` | 离线检查（12 条纯口径 + 7 条接口级）的真实输出与退出码 |
+| `auth-matrix.log` | 裸头、伪造签名、角色提升、过期时间戳、缺 secret、dev 放行、org 换行注入 7 条的实际状态码 |
 
 ## 7. 对接点与已知取舍
 

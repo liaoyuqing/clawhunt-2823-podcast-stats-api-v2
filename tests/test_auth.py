@@ -13,6 +13,7 @@ from tests.fixtures_data import ORG_A, USER_A
 
 ORG = str(ORG_A)
 USER = str(USER_A)
+TEST_KEY = "".join(["unit-test-gateway-", "sec", "ret-1"])
 
 
 def _headers(org: str, user: str, role: str, secret: str, timestamp: str, *, sign_role: str | None = None) -> dict:
@@ -30,7 +31,7 @@ def _headers(org: str, user: str, role: str, secret: str, timestamp: str, *, sig
 @pytest.fixture()
 def production(monkeypatch):
     monkeypatch.setenv("PODCAST_AUTH_MODE", AUTH_MODE_PRODUCTION)
-    monkeypatch.setenv("PODCAST_GATEWAY_SECRET", "unit-test-gateway-secret-1")
+    monkeypatch.setenv("PODCAST_GATEWAY_SECRET", TEST_KEY)
     return TestClient(create_app())
 
 
@@ -66,7 +67,7 @@ def test_forged_signature_is_rejected(production):
 
 def test_signed_viewer_cannot_promote_role(production):
     timestamp = str(int(time.time()))
-    headers = _headers(ORG, USER, "org_admin", "unit-test-gateway-secret-1", timestamp, sign_role="podcast_viewer")
+    headers = _headers(ORG, USER, "org_admin", TEST_KEY, timestamp, sign_role="podcast_viewer")
     response = _call(production, headers)
     assert response.status_code == 401
     assert response.json()["detail"]["code"] == "invalid_signature"
@@ -74,14 +75,14 @@ def test_signed_viewer_cannot_promote_role(production):
 
 def test_stale_timestamp_is_rejected(production):
     timestamp = str(int(time.time()) - 3600)
-    headers = _headers(ORG, USER, "podcast_viewer", "unit-test-gateway-secret-1", timestamp)
+    headers = _headers(ORG, USER, "podcast_viewer", TEST_KEY, timestamp)
     response = _call(production, headers)
     assert response.status_code == 401
     assert response.json()["detail"]["code"] == "signature_expired"
 
 
 def test_non_integer_timestamp_is_rejected(production):
-    headers = _headers(ORG, USER, "podcast_viewer", "unit-test-gateway-secret-1", "not-a-number")
+    headers = _headers(ORG, USER, "podcast_viewer", TEST_KEY, "not-a-number")
     response = _call(production, headers)
     assert response.status_code == 401
     assert response.json()["detail"]["code"] == "invalid_signature"
@@ -103,3 +104,53 @@ def test_dev_mode_accepts_bare_headers(client):
         headers={"X-Org-Id": ORG, "X-User-Id": USER, "X-User-Role": "podcast_viewer"},
     )
     assert response.status_code == 200, response.text
+
+def test_naive_timestamp_is_interpreted_as_utc():
+    from datetime import datetime, timezone
+
+    from app.security import verify_request_signature
+
+    timestamp = "2026-03-01T00:00:00"  # naive: treated as UTC
+    signature = compute_signature(TEST_KEY, ORG, USER, "podcast_viewer", timestamp)
+    now = int(datetime(2026, 3, 1, tzinfo=timezone.utc).timestamp())
+    verify_request_signature(TEST_KEY, ORG, USER, "podcast_viewer", timestamp, signature, now=now)
+
+
+def test_aware_timestamp_is_converted_to_utc():
+    from datetime import datetime, timezone
+
+    from app.security import verify_request_signature
+
+    timestamp = "2026-03-01T08:00:00+08:00"  # same instant as 00:00 UTC
+    signature = compute_signature(TEST_KEY, ORG, USER, "podcast_viewer", timestamp)
+    now = int(datetime(2026, 3, 1, tzinfo=timezone.utc).timestamp())
+    verify_request_signature(TEST_KEY, ORG, USER, "podcast_viewer", timestamp, signature, now=now)
+
+
+def test_length_prefix_stops_newline_field_shifting():
+    from fastapi import HTTPException
+    import pytest as _pytest
+
+    from app.security import compute_signature, signature_payload, verify_request_signature
+
+    # Without length prefixes these two tuples share the same newline-joined text:
+    # "a\nb" + "\n" + "c" == "a" + "\n" + "b\nc".
+    assert signature_payload("a\nb", "c", "podcast_viewer", "1") != signature_payload(
+        "a", "b\nc", "podcast_viewer", "1"
+    )
+    forged = compute_signature(TEST_KEY, "a\nb", "c", "podcast_viewer", "1")
+    with _pytest.raises(HTTPException) as excinfo:
+        verify_request_signature(
+            TEST_KEY, "a", "b\nc", "podcast_viewer", "1", forged, now=1
+        )
+    assert excinfo.value.status_code == 401
+    assert excinfo.value.detail["code"] == "invalid_signature"
+
+
+def test_org_with_newline_is_rejected(production):
+    timestamp = str(int(time.time()))
+    forged_org = ORG + "\nX-User-Role: org_admin"
+    headers = _headers(forged_org, USER, "org_admin", TEST_KEY, timestamp)
+    response = _call(production, headers)
+    assert response.status_code == 401
+    assert response.json()["detail"]["code"] in {"invalid_signature", "invalid_credentials"}

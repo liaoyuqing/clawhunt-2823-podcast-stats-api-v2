@@ -1,8 +1,7 @@
-# Full suite against a real PostgreSQL 16 instance.
-# command: $env:PODCAST_DB_SCHEMA='podcast_stats_2823'; python -m pytest -q
+# Full suite against PostgreSQL 16.16 (schema podcast_stats_2823).
 # PODCAST_DATABASE_URL is injected by the environment; the URL and password are never stored.
+# command: python -m pytest -q -p no:cacheprovider
 
-..............................................                           [100%]
-46 passed in 48.74s
-
-exit code: 0
+.........................................................                [100%]
+57 passed in 25.60s
+exit=0

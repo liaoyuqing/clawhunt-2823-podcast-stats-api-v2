@@ -1,11 +1,9 @@
-# Gateway trust matrix, produced by: python scripts/auth_matrix.py
-# Cases 1-5 need no database; case 6 issues one successful overview request.
-
+# Gateway identity matrix, production mode unless noted.
+# command: python scripts/auth_matrix.py
 {"case": "1 bare header claims podcast_admin", "status": 401, "code": "missing_signature"}
 {"case": "2 forged signature", "status": 401, "code": "invalid_signature"}
 {"case": "3 viewer signature promoted to org_admin", "status": 401, "code": "invalid_signature"}
 {"case": "4 timestamp one hour old", "status": 401, "code": "signature_expired"}
 {"case": "5 production without secret", "status": "RuntimeError", "code": "PODCAST_GATEWAY_SECRET must be set to at least 1"}
 {"case": "6 dev mode bare header", "status": 200, "code": null}
-
-exit code: 0
+{"case": "7 org header with injected newline", "status": 401, "code": "invalid_credentials"}

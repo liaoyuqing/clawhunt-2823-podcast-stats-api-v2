@@ -99,6 +99,11 @@ def main() -> int:
         )
         rows.append(("6 dev mode bare header", response.status_code, None))
 
+    injected = headers("podcast_viewer", str(now), KEY)
+    injected["X-Org-Id"] = ORG + "\nX-User-Role: org_admin"
+    with env(PODCAST_AUTH_MODE=AUTH_MODE_PRODUCTION, PODCAST_GATEWAY_SECRET=KEY):
+        rows.append(("7 org header with injected newline", *call(TestClient(create_app()), injected)))
+
     for name, status, code in rows:
         print(json.dumps({"case": name, "status": status, "code": code}, ensure_ascii=False))
     return 0
