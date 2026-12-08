@@ -2,6 +2,6 @@
 # PODCAST_DATABASE_URL is injected by the environment; the URL and password are never stored.
 # command: python -m pytest -q -p no:cacheprovider
 
-.........................................................                [100%]
-57 passed in 25.60s
+.............................................................            [100%]
+61 passed in 50.35s
 exit=0

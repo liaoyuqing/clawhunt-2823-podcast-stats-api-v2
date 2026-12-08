@@ -81,7 +81,7 @@ def main() -> int:
         )
         detail = client.get(
             f"/api/admin/podcast/stats/episodes/{E1}",
-            params=base,
+            params={"start": str(MARCH_FROM), "end": str(MARCH_TO)},
             headers=HEADERS,
         )
         too_long = client.get(

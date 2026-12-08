@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Podcast Content Dashboard Stats API",
-    "description": "Read-only statistics API behind the podcast content dashboard. Aggregates the daily listening roll-up, conversion attribution, subscriptions and the production workflow log. Authentication is delegated to S2-IAM; see app/deps.py for the stub.",
+    "title": "Podcast content dashboard statistics",
+    "description": "Read-only statistics for the podcast content dashboard: period overview, episode ranking and per-episode detail.",
     "version": "1.0.0"
   },
   "paths": {
@@ -103,6 +103,38 @@
                 }
               ],
               "title": "X-User-Role"
+            }
+          },
+          {
+            "name": "X-Gateway-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Signature"
+            }
+          },
+          {
+            "name": "X-Gateway-Timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Timestamp"
             }
           }
         ],
@@ -266,6 +298,38 @@
               ],
               "title": "X-User-Role"
             }
+          },
+          {
+            "name": "X-Gateway-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Signature"
+            }
+          },
+          {
+            "name": "X-Gateway-Timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Timestamp"
+            }
           }
         ],
         "responses": {
@@ -300,7 +364,7 @@
           "podcast-stats"
         ],
         "summary": "Episode Detail",
-        "description": "Per-day series, source split, 10 retention buckets and conversion counts.",
+        "description": "Per-day series, source distribution, 10 retention buckets, conversions.\n\nThis endpoint takes no `from`/`to` parameters. It uses the optional\n`start`/`end` window for the series only; the source distribution is a\nresponse field, not a request parameter.",
         "operationId": "episode_detail_api_admin_podcast_stats_episodes__episode_id__get",
         "parameters": [
           {
@@ -314,28 +378,42 @@
             }
           },
           {
-            "name": "from",
+            "name": "start",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "format": "date",
-              "description": "inclusive start date (YYYY-MM-DD)",
-              "title": "From"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "optional window start (YYYY-MM-DD), defaults to the episode publish date; only affects the per-day series length",
+              "title": "Start"
             },
-            "description": "inclusive start date (YYYY-MM-DD)"
+            "description": "optional window start (YYYY-MM-DD), defaults to the episode publish date; only affects the per-day series length"
           },
           {
-            "name": "to",
+            "name": "end",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "format": "date",
-              "description": "inclusive end date (YYYY-MM-DD)",
-              "title": "To"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "optional window end (YYYY-MM-DD), defaults to today (UTC); only affects the per-day series length",
+              "title": "End"
             },
-            "description": "inclusive end date (YYYY-MM-DD)"
+            "description": "optional window end (YYYY-MM-DD), defaults to today (UTC); only affects the per-day series length"
           },
           {
             "name": "X-Org-Id",
@@ -383,6 +461,38 @@
                 }
               ],
               "title": "X-User-Role"
+            }
+          },
+          {
+            "name": "X-Gateway-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Signature"
+            }
+          },
+          {
+            "name": "X-Gateway-Timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Gateway-Timestamp"
             }
           }
         ],
@@ -461,13 +571,50 @@
         ],
         "title": "Conversions"
       },
+      "DetailRange": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "days",
+          "column"
+        ],
+        "title": "DetailRange"
+      },
       "EpisodeDetailResponse": {
         "properties": {
           "episode": {
             "$ref": "#/components/schemas/EpisodeInfo"
           },
           "range": {
-            "$ref": "#/components/schemas/RangeInfo"
+            "$ref": "#/components/schemas/DetailRange"
           },
           "totals": {
             "$ref": "#/components/schemas/Totals"
@@ -478,6 +625,13 @@
             },
             "type": "array",
             "title": "Trend"
+          },
+          "source_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Source Distribution"
           },
           "sources": {
             "items": {
@@ -503,6 +657,7 @@
           "range",
           "totals",
           "trend",
+          "source_distribution",
           "sources",
           "retention",
           "conversions"

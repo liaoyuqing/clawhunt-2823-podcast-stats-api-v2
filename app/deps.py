@@ -10,10 +10,15 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 
 from .config import AUTH_MODE_DEV, load_settings
-from .security import SIGNATURE_HEADER, TIMESTAMP_HEADER, verify_request_signature
+from .security import (
+    EMPTY_BODY_SHA256,
+    SIGNATURE_HEADER,
+    TIMESTAMP_HEADER,
+    verify_request_signature,
+)
 
 ROLE_RANK = {
     "podcast_viewer": 10,
@@ -44,6 +49,7 @@ def _forbidden(code: str, message: str) -> HTTPException:
 
 
 def get_principal(
+    request: Request,
     x_org_id: str | None = Header(default=None, alias="X-Org-Id"),
     x_user_id: str | None = Header(default=None, alias="X-User-Id"),
     x_user_role: str | None = Header(default=None, alias="X-User-Role"),
@@ -70,6 +76,9 @@ def get_principal(
         # Production: the gateway must have signed this exact identity tuple.
         verify_request_signature(
             settings.gateway_secret,
+            request.method,
+            request.url.path,
+            EMPTY_BODY_SHA256,
             str(org_id),
             str(user_id),
             role,

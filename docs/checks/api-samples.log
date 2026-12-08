@@ -382,7 +382,7 @@
     {
       "rank": 1,
       "episode_id": "a0000000-0000-4000-8000-000000000001",
-      "title": "�� 1 �ڣ���ҵ��Դ�������",
+      "title": "第 1 期：产业资源如何连接",
       "published_at": "2026-03-02T18:00:00+08:00",
       "plays": 200,
       "unique_listeners": 160,
@@ -394,7 +394,7 @@
     {
       "rank": 2,
       "episode_id": "a0000000-0000-4000-8000-000000000002",
-      "title": "�� 2 �ڣ���Ա�ռ�ĵڶ�����",
+      "title": "第 2 期：会员空间的第二曲线",
       "published_at": "2026-03-05T18:00:00+08:00",
       "plays": 80,
       "unique_listeners": 65,
@@ -406,7 +406,7 @@
     {
       "rank": 3,
       "episode_id": "a0000000-0000-4000-8000-000000000003",
-      "title": "�� 3 �ڣ������Ŷӵ���֯����",
+      "title": "第 3 期：招商团队的组织节奏",
       "published_at": "2026-03-08T18:00:00+08:00",
       "plays": 40,
       "unique_listeners": 35,
@@ -418,7 +418,7 @@
     {
       "rank": 4,
       "episode_id": "a0000000-0000-4000-8000-000000000006",
-      "title": "�� 6 �ڣ�û����ת��־��һ��",
+      "title": "第 6 期：没有流转日志的一期",
       "published_at": "2026-03-25T18:00:00+08:00",
       "plays": 10,
       "unique_listeners": 10,
@@ -433,15 +433,15 @@
 {
   "episode": {
     "episode_id": "a0000000-0000-4000-8000-000000000001",
-    "title": "�� 1 �ڣ���ҵ��Դ�������",
+    "title": "第 1 期：产业资源如何连接",
     "column": "founder-talk",
     "published_at": "2026-03-02T18:00:00+08:00",
     "production_stage": "published",
     "cycle_days": 10
   },
   "range": {
-    "from": "2026-03-01",
-    "to": "2026-03-31",
+    "start": "2026-03-01",
+    "end": "2026-03-31",
     "days": 31,
     "column": "founder-talk"
   },
@@ -734,6 +734,11 @@
       "intro_requests": 0
     }
   ],
+  "source_distribution": {
+    "mini_program": 130,
+    "official_account": 40,
+    "website": 30
+  },
   "sources": [
     {
       "source": "mini_program",
@@ -812,8 +817,4 @@
 == GET /overview, 367 day range ==
 422 {"detail": {"code": "range_too_long", "max_days": 366, "requested_days": 367}}
 == GET /overview, role=member ==
-403 {"detail": {"code": "role_not_allowed", "role": "member"}}
-
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-exit_code=0
+403 {"detail": {"code": "role_not_allowed", "message": "unknown role: member"}}

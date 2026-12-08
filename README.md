@@ -59,13 +59,13 @@ uvicorn app.main:app --port 8000
 | `X-User-Id` | 调用者 UUID |
 | `X-User-Role` | `podcast_viewer` / `podcast_editor` / `podcast_admin` / `org_admin` |
 | `X-Gateway-Timestamp` | Unix 秒，或 ISO-8601 时刻；无时区标记的 ISO 按 UTC 解释，带时区的换算到 UTC；与服务器时间偏差超过 300 秒即拒绝 |
-| `X-Gateway-Signature` | `HMAC-SHA256(secret, f"{len(org)}:{org}\n{len(user)}:{user}\n{len(role)}:{role}\n{timestamp}")` 的小写十六进制；长度前缀避免字段内含换行时的拼接歧义 |
+| `X-Gateway-Signature` | `HMAC-SHA256(secret, f"{len(method)}:{method}\n{len(path)}:{path}\n{timestamp}\n{body_sha256}\n{len(org)}:{org}\n{len(user)}:{user}\n{len(role)}:{role}")` 的小写十六进制；绑定方法、路径与请求体摘要，长度前缀避免字段内含换行时的拼接歧义。本服务全是 GET，`body_sha256` 为空体摘要 |
 
-角色等级 `podcast_viewer=10 < podcast_editor=20 < podcast_admin=30 < org_admin=40`，三个接口都要求 ≥ `podcast_viewer`。实现见 `app/security.py` 与 `app/deps.py` 的 `get_principal()`：缺少身份头返回 401 `missing_credentials`；签名缺失、伪造、角色被改写或时间戳无法解析返回 401 `invalid_signature`（缺签名单独为 `missing_signature`）；时间戳过期返回 401 `signature_expired`；未知角色或等级不足返回 403。
+角色等级 `podcast_viewer=10 < podcast_editor=20 < podcast_admin=30 < org_admin=40`，三个接口都要求 ≥ `podcast_viewer`。实现见 `app/security.py` 与 `app/deps.py` 的 `get_principal()`：缺少身份头返回 401 `missing_credentials`；签名缺失、伪造、角色被改写、**签名从另一个路径重放**或时间戳无法解析返回 401 `invalid_signature`（缺签名单独为 `missing_signature`）；时间戳过期返回 401 `signature_expired`；未知角色或等级不足返回 403。
 
 - `PODCAST_AUTH_MODE=production`（默认）：必须同时给出 `PODCAST_GATEWAY_SECRET` 与两个签名头。缺少 secret 时 `create_app()` 的 lifespan 直接抛 `RuntimeError`，进程不会以“无鉴权”状态启动。
 - `PODCAST_AUTH_MODE=dev`：仅本机联调时接受裸头，启动时打印一行 WARN。测试夹具通过 `tests/conftest.py` 的 `os.environ.setdefault("PODCAST_AUTH_MODE", "dev")` 显式降级，**不代表生产默认**。
-- 正式集成 S2-IAM 时，把 `get_principal()` 中的验签部分换成平台令牌校验即可，`Principal(org_id, user_id, role)` 与业务代码不变。网关 secret 由部署环境注入，仓库内没有任何密钥。
+- 正式集成 S2-IAM 时，把 `get_principal()` 中的验签部分换成平台令牌校验即可，`Principal(org_id, user_id, role)` 与业务代码不变。网关 secret 由部署环境注入，仓库内没有任何密钥字面量，也不引入第三方鉴权库（私有化部署、无外网依赖）。
 
 ## 4. 接口
 
@@ -101,7 +101,13 @@ uvicorn app.main:app --port 8000
 
 ### 4.3 `GET /api/admin/podcast/stats/episodes/{id}`
 
-参数：`from`、`to`。返回该期节目在区间内的按天序列、来源分布（按播放量倒序、占比保留 2 位）、固定 10 档留存分段（`bucket` 1..10，`rate_pct = listeners / 区间播放数`）、直接/辅助对接请求计数，以及节目元信息与 `cycle_days`。跨组织或已软删的节目返回 404，路径参数不是 UUID 返回 422。
+参数：**没有 `from`/`to`**；只有可选的 `start`、`end`（`YYYY-MM-DD`）。缺省窗口为「该期发布日 → 今天（UTC）」，窗口只影响按天序列长度，不影响来源分布。`start > end` 返回 422 `invalid_window`。
+
+返回该期节目的按天序列、来源分布、固定 10 档留存分段（`bucket` 1..10，`rate_pct = listeners / 区间播放数`）、直接/辅助对接请求计数，以及节目元信息与 `cycle_days`。
+
+- `source_distribution`：来源分布字段，形如 `{"mini_program": 130, "official_account": 40}`，按该期全量播放量统计，与 `start`/`end` 无关；`from` 在本接口中不存在，不是参数，不存在「日期起点 vs 来源分布」的同名冲突。
+- `sources`：同一来源分布的明细数组（含 `plays` 与 `share_pct`，按播放量倒序）。
+- 跨组织或已软删的节目返回 404，路径参数不是 UUID 返回 422。
 
 ### 4.4 制作周期 `cycle_days`
 
@@ -113,7 +119,7 @@ uvicorn app.main:app --port 8000
 
 ### 4.5 区间与错误码
 
-`from`、`to` 为闭区间，`days = (to - from).days + 1`；`days > 366` 返回 422（`code=range_too_long`，附 `max_days` 与 `requested_days`），正好 366 天允许。`from > to` 返回 422（`invalid_range`）。其它 422：`unknown_column`、`invalid_sort`、`invalid_page`、`invalid_page_size`，以及 FastAPI 对非法日期/UUID 的标准 422。
+`from`、`to` 为闭区间，`days = (to - from).days + 1`；`days > 366` 返回 422（`code=range_too_long`，附 `max_days` 与 `requested_days`），正好 366 天允许。`from > to` 返回 422（`invalid_range`）。其它 422：`unknown_column`、`invalid_sort`、`invalid_page`、`invalid_page_size`、单期明细的 `invalid_window`（`start > end`），以及 FastAPI 对非法日期/UUID 的标准 422。
 
 ```json
 { "detail": { "code": "range_too_long", "max_days": 366, "requested_days": 367 } }
@@ -146,16 +152,16 @@ python -m pytest -q
 
 本项目**不提供 SQLite 回退**：买方技术约定就是 PostgreSQL 16，聚合语义（`date` 截断、`SUM`/`COUNT`、NULL 处理）需要真实引擎验证；离线路径只保证口径可独立复算，DB 层由上面的 PG16 用例覆盖。
 
-预期：`57 passed`，退出码 0。用例分布：
+预期：`61 passed`，退出码 0。用例分布：
 
 | 文件 | 覆盖 |
 | --- | --- |
 | `tests/test_overview.py` | AC1 汇总手工求和、趋势补零、上一区间与环比、加权完播率、AC3 周期中位数、栏目过滤、AC2 366/367 天边界、401/403 |
 | `tests/test_episodes.py` | 三种排序、同分稳定序、分页、跨组织、非法 sort/page、区间上限 |
-| `tests/test_episode_detail.py` | 按天序列、来源占比、10 档留存、直接/辅助计数、404/422、区间上限 |
+| `tests/test_episode_detail.py` | 按天序列、`source_distribution`、10 档留存、直接/辅助计数、默认窗口（发布日→今天）、只给 start、`start > end` 的 `invalid_window`、404/422、区间上限 |
 | `tests/test_schema.py` | 真实 `PostgreSQL 16` 版本、迁移建表齐全、Alembic 版本号、软删列存在 |
 | `tests/test_logic_offline.py` | 纯函数口径：加权完播率、等长上一区间、`change_pct`、趋势补零、周期统计、排行同分序与分页 |
-| `tests/test_auth.py` | 生产默认 fail-closed、裸头/伪造签名/角色提升/过期时间戳/非整数时间戳全部 401、naive 按 UTC 与 aware 换算、长度前缀阻断换行拼接、org 换行注入 401、dev 模式裸头放行 |
+| `tests/test_auth.py` | 生产默认 fail-closed、裸头/伪造签名/角色提升/过期时间戳/非整数时间戳全部 401、签名跨路径重放 401、naive 按 UTC 与 aware 换算、长度前缀阻断换行拼接、org 换行注入 401、dev 模式裸头放行 |
 | `tests/test_endpoints_offline.py` | 不连库的接口级用例：overview/episodes/detail 结构、三种排序、分页、补零、404/401/403/422 |
 
 夹具数据在 `tests/fixtures_data.py`，全部为虚构数据，数字刻意取小以便手算；手算过程见 `docs/checks/expected-values.md`。

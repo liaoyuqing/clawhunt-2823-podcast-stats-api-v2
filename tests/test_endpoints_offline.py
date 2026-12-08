@@ -191,11 +191,13 @@ def test_ranking_sorts_and_pages_without_a_database(offline_client):
 
 def test_episode_detail_shape_without_a_database(offline_client):
     response = _get(offline_client, f"/api/admin/podcast/stats/episodes/{EP1}",
-                    {"from": "2026-03-01", "to": "2026-03-05"})
+                    {"start": "2026-03-01", "end": "2026-03-05"})
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["episode"]["cycle_days"] == 5
     assert [point["bucket"] for point in body["retention"]] == list(range(1, 11))
+    assert body["source_distribution"] == {"mini_program": 60, "website": 40}
+    assert body["range"]["start"] == "2026-03-01" and body["range"]["end"] == "2026-03-05"
     assert [source["source"] for source in body["sources"]] == ["mini_program", "website"]
     assert body["sources"][0]["share_pct"] == 60.0
     assert body["conversions"] == {"direct_intro_requests": 1, "assisted_intro_requests": 1, "total_intro_requests": 2}
@@ -203,7 +205,7 @@ def test_episode_detail_shape_without_a_database(offline_client):
 
 def test_unknown_episode_is_404_without_a_database(offline_client):
     response = _get(offline_client, f"/api/admin/podcast/stats/episodes/{EP_MISSING}",
-                    {"from": "2026-03-01", "to": "2026-03-05"})
+                    {"start": "2026-03-01", "end": "2026-03-05"})
     assert response.status_code == 404
     assert response.json()["detail"]["code"] == "episode_not_found"
 

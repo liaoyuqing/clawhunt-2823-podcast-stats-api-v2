@@ -19,11 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from app.config import AUTH_MODE_DEV, AUTH_MODE_PRODUCTION
 from app.main import create_app
-from app.security import compute_signature
+from app.security import EMPTY_BODY_SHA256, compute_signature
 
 ORG = "11111111-1111-4111-8111-111111111111"
 USER = "33333333-3333-4333-8333-333333333333"
 KEY = "".join(["matrix-gateway-", "sec", "ret-0001"])
+PATH = "/api/admin/podcast/stats/overview"
 
 
 @contextmanager
@@ -45,7 +46,9 @@ def env(**values):
 
 
 def headers(role: str, timestamp: str, secret: str, *, signed_role: str | None = None) -> dict:
-    signature = compute_signature(secret, ORG, USER, signed_role or role, timestamp)
+    signature = compute_signature(
+        secret, "GET", PATH, timestamp, EMPTY_BODY_SHA256, ORG, USER, signed_role or role
+    )
     return {
         "X-Org-Id": ORG,
         "X-User-Id": USER,

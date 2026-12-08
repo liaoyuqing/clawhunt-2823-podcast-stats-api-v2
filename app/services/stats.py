@@ -16,7 +16,7 @@ Metric definitions (also documented in README.md):
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -506,11 +506,23 @@ def episode_detail(
     session: Session,
     principal: Principal,
     episode_id: UUID,
-    date_from: date,
-    date_to: date,
+    start: date | None = None,
+    end: date | None = None,
 ) -> dict:
-    days = validate_range(date_from, date_to)
     episode = _episode_or_404(session, principal.org_id, episode_id)
+    today = datetime.now(timezone.utc).date()
+    date_from = start or (
+        episode.published_at.date() if episode.published_at is not None else today
+    )
+    date_to = end or today
+    if date_from > date_to:
+        raise _unprocessable(
+            "invalid_window",
+            message="start must not be later than end",
+            start=date_from.isoformat(),
+            end=date_to.isoformat(),
+        )
+    days = validate_range(date_from, date_to)
 
     column = session.get(PodcastColumn, episode.column_id)
     first_editing = session.scalar(
@@ -542,7 +554,6 @@ def episode_detail(
         select(ListenSourceDaily.source, func.sum(ListenSourceDaily.plays))
         .where(
             ListenSourceDaily.episode_id == episode.id,
-            ListenSourceDaily.stat_date.between(date_from, date_to),
             ListenSourceDaily.deleted_at.is_(None),
         )
         .group_by(ListenSourceDaily.source)
@@ -601,8 +612,8 @@ def episode_detail(
             "cycle_days": cycle_days,
         },
         "range": {
-            "from": date_from,
-            "to": date_to,
+            "start": date_from,
+            "end": date_to,
             "days": days,
             "column": column.slug if column else None,
         },
@@ -615,6 +626,7 @@ def episode_detail(
             date_to,
             episode_id=episode.id,
         ),
+        "source_distribution": {row[0]: int(row[1]) for row in source_rows},
         "sources": sources,
         "retention": retention,
         "conversions": {

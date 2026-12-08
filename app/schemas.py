@@ -118,11 +118,20 @@ class Conversions(BaseModel):
     total_intro_requests: int
 
 
+class DetailRange(BaseModel):
+    start: date
+    end: date
+    days: int
+    column: str | None
+
+
 class EpisodeDetailResponse(BaseModel):
     episode: EpisodeInfo
-    range: RangeInfo
+    range: DetailRange
     totals: Totals
     trend: list[TrendPoint]
+    # Canonical source split: source name -> plays. Independent of start/end.
+    source_distribution: dict[str, int]
     sources: list[SourceShare]
     retention: list[RetentionPoint]
     conversions: Conversions

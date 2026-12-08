@@ -85,5 +85,7 @@
 
 - 播放 200，独立听众 160，时长 60000，完播 100 → 50.0
 - 来源：`mini_program` 130（65.0%）、`official_account` 40（20.0%）、`website` 30（15.0%）；软删的 website 行（10 播放）不计
+- `source_distribution` = `{"mini_program": 130, "official_account": 40, "website": 30}`，按该期全量统计，与 `start`/`end` 无关
+- 明细接口没有 `from`/`to`：缺省窗口是「发布日 2026-03-02 → 今天（UTC）」，只给 `start` 时终点仍为今天，`start > end` 返回 422 `invalid_window`
 - 留存 10 档：200/180/160/150/140/120/100/80/60/40，`rate_pct` 相对播放 200 分别为 100/90/80/75/70/60/50/40/30/20
 - 转化：直接 1 + 辅助 1 = 2
